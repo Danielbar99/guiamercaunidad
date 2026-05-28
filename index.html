@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TECH_QUIZ // Unidad 3 — Tecnologías de Integración</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Exo+2:wght@300;400;600;700&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #070b14;
+    --bg2: #0d1526;
+    --bg3: #111d35;
+    --green: #00ff88;
+    --green-dim: #00a855;
+    --cyan: #00d4ff;
+    --cyan-dim: #0090bb;
+    --yellow: #ffd700;
+    --red: #ff4757;
+    --purple: #a855f7;
+    --white: #e8f4f8;
+    --gray: #4a5568;
+    --font-mono: 'Share Tech Mono', monospace;
+    --font-body: 'Exo 2', sans-serif;
+    --font-title: 'Orbitron', monospace;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--white);
+    font-family: var(--font-body);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Scanlines overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.08) 2px,
+      rgba(0,0,0,0.08) 4px
+    );
+    pointer-events: none;
+    z-index: 999;
+  }
+
+  /* Grid background */
+  body::after {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 20px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ===== SCREENS ===== */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* ===== HEADER BAR ===== */
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 16px;
+    background: rgba(0,212,255,0.05);
+    border: 1px solid rgba(0,212,255,0.15);
+    border-radius: 4px;
+    margin-bottom: 30px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--cyan-dim);
+  }
+
+  .topbar .blink {
+    animation: blink 1.2s step-end infinite;
+    color: var(--green);
+  }
+
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+  /* ===== TITLE SCREEN ===== */
+  .title-screen {
+    text-align: center;
+    padding: 40px 20px;
+  }
+
+  .glitch-wrap {
+    position: relative;
+    display: inline-block;
+    margin-bottom: 8px;
+  }
+
+  .title-main {
+    font-family: var(--font-title);
+    font-size: clamp(28px, 5vw, 52px);
+    font-weight: 900;
+    color: var(--green);
+    text-shadow: 0 0 20px rgba(0,255,136,0.5), 0 0 40px rgba(0,255,136,0.2);
+    animation: glitch 4s infinite;
+    letter-spacing: 4px;
+  }
+
+  @keyframes glitch {
+    0%,90%,100% { text-shadow: 0 0 20px rgba(0,255,136,0.5); transform: translate(0); }
+    92% { transform: translate(-2px, 1px); text-shadow: 2px 0 var(--cyan), -2px 0 var(--red); }
+    94% { transform: translate(2px, -1px); text-shadow: -2px 0 var(--cyan), 2px 0 var(--red); }
+    96% { transform: translate(0); }
+  }
+
+  .title-sub {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--cyan);
+    letter-spacing: 6px;
+    margin-bottom: 40px;
+    opacity: 0.8;
+  }
+
+  .title-badge {
+    display: inline-block;
+    background: rgba(0,255,136,0.1);
+    border: 1px solid var(--green-dim);
+    padding: 6px 18px;
+    border-radius: 2px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--green);
+    margin-bottom: 50px;
+    letter-spacing: 2px;
+  }
+
+  .levels-preview {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin: 40px 0;
+  }
+
+  .level-card {
+    background: var(--bg2);
+    border: 1px solid var(--gray);
+    border-radius: 6px;
+    padding: 20px 16px;
+    text-align: center;
+    transition: all 0.3s;
+    cursor: default;
+  }
+
+  .level-card:hover {
+    border-color: var(--cyan);
+    background: rgba(0,212,255,0.05);
+    transform: translateY(-2px);
+  }
+
+  .level-card .lvl-num {
+    font-family: var(--font-title);
+    font-size: 32px;
+    font-weight: 900;
+    margin-bottom: 6px;
+  }
+
+  .level-card.l1 .lvl-num { color: var(--green); text-shadow: 0 0 12px rgba(0,255,136,0.5); }
+  .level-card.l2 .lvl-num { color: var(--yellow); text-shadow: 0 0 12px rgba(255,215,0,0.5); }
+  .level-card.l3 .lvl-num { color: var(--red); text-shadow: 0 0 12px rgba(255,71,87,0.5); }
+
+  .level-card .lvl-name {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--gray);
+    margin-bottom: 8px;
+  }
+
+  .level-card .lvl-desc {
+    font-size: 12px;
+    color: rgba(232,244,248,0.5);
+    line-height: 1.4;
+  }
+
+  .level-card .lvl-q {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--gray);
+    margin-top: 8px;
+  }
+
+  /* ===== BUTTONS ===== */
+  .btn {
+    display: inline-block;
+    padding: 14px 40px;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    border: none;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-primary {
+    background: var(--green);
+    color: var(--bg);
+    font-weight: bold;
+    box-shadow: 0 0 20px rgba(0,255,136,0.3);
+  }
+
+  .btn-primary:hover {
+    background: #00ff99;
+    box-shadow: 0 0 30px rgba(0,255,136,0.5);
+    transform: translateY(-1px);
+  }
+
+  .btn-primary:active { transform: scale(0.98); }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--cyan);
+    border: 1px solid var(--cyan);
+    box-shadow: 0 0 10px rgba(0,212,255,0.1);
+  }
+
+  .btn-secondary:hover {
+    background: rgba(0,212,255,0.1);
+    box-shadow: 0 0 20px rgba(0,212,255,0.3);
+  }
+
+  /* ===== QUIZ SCREEN ===== */
+  .quiz-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+
+  .level-indicator {
+    font-family: var(--font-title);
+    font-size: 12px;
+    letter-spacing: 2px;
+    padding: 6px 14px;
+    border-radius: 3px;
+  }
+
+  .level-indicator.l1 { color: var(--green); border: 1px solid var(--green-dim); background: rgba(0,255,136,0.05); }
+  .level-indicator.l2 { color: var(--yellow); border: 1px solid rgba(255,215,0,0.4); background: rgba(255,215,0,0.05); }
+  .level-indicator.l3 { color: var(--red); border: 1px solid rgba(255,71,87,0.4); background: rgba(255,71,87,0.05); }
+
+  .score-live {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--cyan);
+  }
+
+  .score-live span {
+    font-size: 18px;
+    font-weight: bold;
+    color: var(--yellow);
+  }
+
+  /* Progress bar */
+  .progress-track {
+    height: 4px;
+    background: var(--bg3);
+    border-radius: 2px;
+    margin-bottom: 30px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 0.5s ease;
+  }
+
+  .progress-fill.l1 { background: linear-gradient(90deg, var(--green-dim), var(--green)); }
+  .progress-fill.l2 { background: linear-gradient(90deg, #b8860b, var(--yellow)); }
+  .progress-fill.l3 { background: linear-gradient(90deg, #c0392b, var(--red)); }
+
+  /* Question card */
+  .question-card {
+    background: var(--bg2);
+    border: 1px solid rgba(0,212,255,0.15);
+    border-radius: 8px;
+    padding: 28px;
+    margin-bottom: 24px;
+    position: relative;
+    animation: slideIn 0.4s ease;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(20px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .question-num {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--gray);
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+  }
+
+  .question-text {
+    font-family: var(--font-body);
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--white);
+    line-height: 1.5;
+  }
+
+  /* Answer options */
+  .options-grid {
+    display: grid;
+    gap: 10px;
+  }
+
+  .option-btn {
+    background: var(--bg3);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 6px;
+    padding: 14px 20px;
+    text-align: left;
+    cursor: pointer;
+    font-family: var(--font-body);
+    font-size: 14px;
+    color: rgba(232,244,248,0.85);
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    animation: optionIn 0.3s ease both;
+  }
+
+  .option-btn:nth-child(1) { animation-delay: 0.05s; }
+  .option-btn:nth-child(2) { animation-delay: 0.1s; }
+  .option-btn:nth-child(3) { animation-delay: 0.15s; }
+  .option-btn:nth-child(4) { animation-delay: 0.2s; }
+
+  @keyframes optionIn {
+    from { opacity: 0; transform: translateX(-10px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--cyan);
+    background: rgba(0,212,255,0.07);
+    color: var(--white);
+    transform: translateX(4px);
+  }
+
+  .option-letter {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    width: 24px;
+    height: 24px;
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border: 1px solid var(--gray);
+    color: var(--gray);
+    transition: all 0.2s;
+  }
+
+  .option-btn:hover:not(:disabled) .option-letter {
+    border-color: var(--cyan);
+    color: var(--cyan);
+  }
+
+  /* Correct / Wrong states */
+  .option-btn.correct {
+    background: rgba(0,255,136,0.12) !important;
+    border-color: var(--green) !important;
+    color: var(--green) !important;
+  }
+
+  .option-btn.correct .option-letter {
+    background: var(--green);
+    color: var(--bg);
+    border-color: var(--green);
+  }
+
+  .option-btn.wrong {
+    background: rgba(255,71,87,0.12) !important;
+    border-color: var(--red) !important;
+    color: var(--red) !important;
+    animation: shake 0.4s ease;
+  }
+
+  .option-btn.wrong .option-letter {
+    background: var(--red);
+    color: white;
+    border-color: var(--red);
+  }
+
+  .option-btn.dimmed {
+    opacity: 0.3;
+  }
+
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    20% { transform: translateX(-6px); }
+    40% { transform: translateX(6px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(4px); }
+  }
+
+  /* Feedback box */
+  .feedback-box {
+    padding: 14px 18px;
+    border-radius: 6px;
+    font-size: 13px;
+    line-height: 1.5;
+    margin-top: 16px;
+    animation: fadeIn 0.3s ease;
+    display: none;
+  }
+
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  .feedback-box.correct {
+    background: rgba(0,255,136,0.08);
+    border: 1px solid rgba(0,255,136,0.3);
+    color: var(--green);
+  }
+
+  .feedback-box.wrong {
+    background: rgba(255,71,87,0.08);
+    border: 1px solid rgba(255,71,87,0.3);
+    color: #ff8a94;
+  }
+
+  .feedback-label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 2px;
+    margin-bottom: 4px;
+    font-weight: bold;
+  }
+
+  .btn-next {
+    display: none;
+    margin-top: 20px;
+    width: 100%;
+    background: transparent;
+    border: 1px solid rgba(0,212,255,0.3);
+    color: var(--cyan);
+    padding: 12px;
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 3px;
+    cursor: pointer;
+    transition: all 0.2s;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .btn-next:hover {
+    background: rgba(0,212,255,0.1);
+    border-color: var(--cyan);
+  }
+
+  /* Level transition screen */
+  .level-transition {
+    text-align: center;
+    padding: 60px 20px;
+  }
+
+  .transition-icon {
+    font-family: var(--font-title);
+    font-size: 64px;
+    margin-bottom: 20px;
+    animation: pulse 1s ease infinite alternate;
+  }
+
+  @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.05); } }
+
+  .transition-title {
+    font-family: var(--font-title);
+    font-size: 28px;
+    font-weight: 900;
+    margin-bottom: 8px;
+    letter-spacing: 4px;
+  }
+
+  .transition-sub {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--gray);
+    letter-spacing: 3px;
+    margin-bottom: 16px;
+  }
+
+  .transition-score {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    padding: 10px 24px;
+    display: inline-block;
+    border-radius: 4px;
+    margin-bottom: 40px;
+  }
+
+  /* ===== RESULTS SCREEN ===== */
+  .results-screen {
+    text-align: center;
+    padding: 30px 20px;
+  }
+
+  .ascii-art {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    line-height: 1.2;
+    color: var(--green-dim);
+    margin-bottom: 20px;
+    white-space: pre;
+    display: inline-block;
+    text-align: left;
+  }
+
+  .final-score-wrap {
+    margin: 20px 0;
+  }
+
+  .final-score-label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: var(--gray);
+    margin-bottom: 8px;
+  }
+
+  .final-score-num {
+    font-family: var(--font-title);
+    font-size: 88px;
+    font-weight: 900;
+    line-height: 1;
+    margin-bottom: 4px;
+    animation: scoreReveal 0.8s cubic-bezier(0.16,1,0.3,1) both;
+  }
+
+  @keyframes scoreReveal {
+    from { opacity: 0; transform: scale(0.5); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  .final-score-num.grade-s { color: var(--green); text-shadow: 0 0 40px rgba(0,255,136,0.5); }
+  .final-score-num.grade-a { color: var(--cyan); text-shadow: 0 0 40px rgba(0,212,255,0.5); }
+  .final-score-num.grade-b { color: var(--yellow); text-shadow: 0 0 40px rgba(255,215,0,0.5); }
+  .final-score-num.grade-c { color: #ff8c00; text-shadow: 0 0 40px rgba(255,140,0,0.4); }
+  .final-score-num.grade-f { color: var(--red); text-shadow: 0 0 40px rgba(255,71,87,0.5); }
+
+  .final-grade-letter {
+    font-family: var(--font-title);
+    font-size: 22px;
+    letter-spacing: 4px;
+    margin-bottom: 4px;
+  }
+
+  .final-message {
+    font-size: 15px;
+    color: rgba(232,244,248,0.7);
+    margin-bottom: 30px;
+    font-style: italic;
+    max-width: 500px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* Breakdown table */
+  .breakdown {
+    background: var(--bg2);
+    border: 1px solid rgba(0,212,255,0.12);
+    border-radius: 8px;
+    overflow: hidden;
+    margin: 24px 0;
+    text-align: left;
+  }
+
+  .breakdown-header {
+    background: rgba(0,212,255,0.06);
+    padding: 10px 20px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--cyan-dim);
+    border-bottom: 1px solid rgba(0,212,255,0.12);
+  }
+
+  .breakdown-row {
+    display: grid;
+    grid-template-columns: 1fr 80px 80px 100px;
+    padding: 12px 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    align-items: center;
+    font-size: 13px;
+  }
+
+  .breakdown-row:last-child { border-bottom: none; }
+
+  .breakdown-row .lvl-tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 2px;
+    letter-spacing: 1px;
+    display: inline-block;
+    margin-right: 10px;
+  }
+
+  .lvl-tag.l1 { background: rgba(0,255,136,0.1); color: var(--green); }
+  .lvl-tag.l2 { background: rgba(255,215,0,0.1); color: var(--yellow); }
+  .lvl-tag.l3 { background: rgba(255,71,87,0.1); color: var(--red); }
+
+  .breakdown-row .col-right { text-align: right; font-family: var(--font-mono); font-size: 12px; }
+  .breakdown-row .col-pct { text-align: right; }
+  .breakdown-row .col-bar { }
+
+  .mini-bar-track {
+    height: 4px;
+    background: var(--bg3);
+    border-radius: 2px;
+    width: 80px;
+    overflow: hidden;
+  }
+
+  .mini-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 1s ease 0.5s;
+  }
+
+  .results-btns {
+    display: flex;
+    gap: 14px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 30px;
+  }
+
+  /* Pixel corners decoration */
+  .corner-deco {
+    position: relative;
+  }
+
+  .corner-deco::before,
+  .corner-deco::after {
+    content: '';
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    border-color: var(--cyan-dim);
+    border-style: solid;
+    opacity: 0.4;
+  }
+
+  .corner-deco::before {
+    top: -1px; left: -1px;
+    border-width: 2px 0 0 2px;
+  }
+
+  .corner-deco::after {
+    bottom: -1px; right: -1px;
+    border-width: 0 2px 2px 0;
+  }
+
+  /* Status dots */
+  .status-dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    animation: blink 1.5s ease-in-out infinite;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    .levels-preview { grid-template-columns: 1fr; }
+    .title-main { font-size: 28px; }
+    .final-score-num { font-size: 64px; }
+    .breakdown-row { grid-template-columns: 1fr 60px 60px; }
+    .breakdown-row .mini-bar-track { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="topbar">
+    <span><span class="status-dot"></span>SISTEMA ACTIVO</span>
+    <span>AEB-1045 // UNIDAD 3 // TecNM</span>
+    <span class="blink">█</span>
+  </div>
+
+  <!-- ==================== TITLE SCREEN ==================== -->
+  <div id="screen-title" class="screen active">
+    <div class="title-screen">
+      <div class="glitch-wrap">
+        <div class="title-main">TECH_QUIZ</div>
+      </div>
+      <div class="title-sub">MERCADOTECNIA ELECTRÓNICA</div>
+      <div class="title-badge">◈ TECNOLOGÍAS DE INTEGRACIÓN — UNIDAD 3 ◈</div>
+
+      <div class="levels-preview">
+        <div class="level-card l1">
+          <div class="lvl-num">01</div>
+          <div class="lvl-name">// BÁSICO</div>
+          <div class="lvl-desc">Definiciones y conceptos fundamentales</div>
+          <div class="lvl-q">10 preguntas</div>
+        </div>
+        <div class="level-card l2">
+          <div class="lvl-num">02</div>
+          <div class="lvl-name">// INTERMEDIO</div>
+          <div class="lvl-desc">Diferencias y relaciones entre tecnologías</div>
+          <div class="lvl-q">10 preguntas</div>
+        </div>
+        <div class="level-card l3">
+          <div class="lvl-num">03</div>
+          <div class="lvl-name">// AVANZADO</div>
+          <div class="lvl-desc">Aplicación a casos empresariales reales</div>
+          <div class="lvl-q">10 preguntas</div>
+        </div>
+      </div>
+
+      <p style="font-family:var(--font-mono);font-size:11px;color:var(--gray);margin-bottom:30px;letter-spacing:1px;">
+        30 preguntas · orden aleatorio en cada intento · calificación 0–100
+      </p>
+
+      <button class="btn btn-primary" onclick="startGame()">▶ INICIAR EXAMEN</button>
+    </div>
+  </div>
+
+  <!-- ==================== QUIZ SCREEN ==================== -->
+  <div id="screen-quiz" class="screen">
+    <div class="quiz-header">
+      <div id="level-badge" class="level-indicator l1">NIVEL 01 // BÁSICO</div>
+      <div class="score-live">PUNTOS: <span id="live-score">0</span></div>
+    </div>
+
+    <div class="progress-track">
+      <div id="progress-fill" class="progress-fill l1" style="width:0%"></div>
+    </div>
+
+    <div class="question-card corner-deco">
+      <div class="question-num" id="q-num">PREGUNTA 01 / 10</div>
+      <div class="question-text" id="q-text"></div>
+    </div>
+
+    <div class="options-grid" id="options-grid"></div>
+
+    <div class="feedback-box" id="feedback-box">
+      <div class="feedback-label" id="feedback-label"></div>
+      <div id="feedback-text"></div>
+    </div>
+
+    <button class="btn-next" id="btn-next" onclick="nextQuestion()">SIGUIENTE PREGUNTA ▶</button>
+  </div>
+
+  <!-- ==================== LEVEL TRANSITION ==================== -->
+  <div id="screen-transition" class="screen">
+    <div class="level-transition">
+      <div class="transition-icon" id="trans-icon">⬡</div>
+      <div class="transition-title" id="trans-title"></div>
+      <div class="transition-sub" id="trans-sub"></div>
+      <div class="transition-score" id="trans-score"></div>
+      <br>
+      <button class="btn btn-primary" id="btn-next-level" onclick="startNextLevel()">▶ CONTINUAR</button>
+    </div>
+  </div>
+
+  <!-- ==================== RESULTS SCREEN ==================== -->
+  <div id="screen-results" class="screen">
+    <div class="results-screen">
+      <div class="ascii-art" id="ascii-art"></div>
+
+      <div class="final-score-wrap">
+        <div class="final-score-label">CALIFICACIÓN FINAL</div>
+        <div class="final-score-num" id="final-score-num">0</div>
+        <div class="final-grade-letter" id="final-grade-letter"></div>
+      </div>
+
+      <div class="final-message" id="final-message"></div>
+
+      <div class="breakdown">
+        <div class="breakdown-header">DESGLOSE POR NIVEL</div>
+        <div class="breakdown-row">
+          <div><span class="lvl-tag l1">BÁSICO</span></div>
+          <div class="col-right" id="br-l1-score"></div>
+          <div class="col-right" id="br-l1-pct"></div>
+          <div class="col-bar"><div class="mini-bar-track"><div class="mini-bar-fill" id="br-l1-bar" style="width:0%;background:var(--green)"></div></div></div>
+        </div>
+        <div class="breakdown-row">
+          <div><span class="lvl-tag l2">INTERMEDIO</span></div>
+          <div class="col-right" id="br-l2-score"></div>
+          <div class="col-right" id="br-l2-pct"></div>
+          <div class="col-bar"><div class="mini-bar-track"><div class="mini-bar-fill" id="br-l2-bar" style="width:0%;background:var(--yellow)"></div></div></div>
+        </div>
+        <div class="breakdown-row">
+          <div><span class="lvl-tag l3">AVANZADO</span></div>
+          <div class="col-right" id="br-l3-score"></div>
+          <div class="col-right" id="br-l3-pct"></div>
+          <div class="col-bar"><div class="mini-bar-track"><div class="mini-bar-fill" id="br-l3-bar" style="width:0%;background:var(--red)"></div></div></div>
+        </div>
+      </div>
+
+      <div class="results-btns">
+        <button class="btn btn-primary" onclick="restartGame()">↺ NUEVO INTENTO</button>
+        <button class="btn btn-secondary" onclick="showTitle()">⌂ INICIO</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ================================================================
+//  QUESTION BANK
+// ================================================================
+const QUESTIONS = {
+  1: [ // BÁSICO
+    {
+      q: "¿Qué es Internet?",
+      opts: [
+        "Una red internacional de computadoras; es decir, una red de redes que conecta múltiples redes usando TCP/IP",
+        "Un programa instalado en una sola computadora para acceder a páginas web",
+        "Un servidor central que almacena toda la información del mundo",
+        "Un protocolo exclusivo para enviar correos electrónicos entre empresas"
+      ],
+      a: 0,
+      fb: "Internet es una RED DE REDES que conecta múltiples redes de computadoras a escala mundial usando el protocolo TCP/IP como lenguaje común."
+    },
+    {
+      q: "¿Cuál de los siguientes es un servicio de Internet?",
+      opts: [
+        "ERP",
+        "Correo electrónico",
+        "Call Center presencial",
+        "Terminal de punto de venta sin conexión"
+      ],
+      a: 1,
+      fb: "El correo electrónico (e-mail) es uno de los servicios más básicos de Internet. Los demás son sistemas o tecnologías que pueden usar Internet, pero no son servicios de Internet en sí."
+    },
+    {
+      q: "¿Qué son las Terminales Móviles?",
+      opts: [
+        "Computadoras de escritorio con pantalla táctil",
+        "Servidores portátiles para almacenamiento en la nube",
+        "Dispositivos portátiles de entrada y salida de datos que se conectan a un sistema central",
+        "Teléfonos inteligentes de uso exclusivamente personal"
+      ],
+      a: 2,
+      fb: "Las Terminales Móviles son dispositivos portátiles de entrada/salida que se conectan a un procesador o sistema central. Se usan en logística, policía, ventas en campo, inventarios y emergencias."
+    },
+    {
+      q: "¿Qué significa ERP?",
+      opts: [
+        "Electronic Retail Protocol",
+        "Enterprise Resource Planning (Planificación de Recursos Empresariales)",
+        "External Revenue Platform",
+        "Execution and Reporting Process"
+      ],
+      a: 1,
+      fb: "ERP = Enterprise Resource Planning (Planificación de Recursos Empresariales). Es un sistema integrado que centraliza la gestión de todos los recursos de una organización."
+    },
+    {
+      q: "¿Qué significa CRM?",
+      opts: [
+        "Customer Revenue Management",
+        "Corporate Resource Module",
+        "Customer Relationship Management (Gestión de Relaciones con Clientes)",
+        "Content Registration Module"
+      ],
+      a: 2,
+      fb: "CRM = Customer Relationship Management. Es una estrategia de negocios para seleccionar y administrar relaciones valiosas y de largo plazo con los clientes."
+    },
+    {
+      q: "¿Cuál es la función principal de un Call Center?",
+      opts: [
+        "Diseñar páginas web para empresas",
+        "Gestionar comunicaciones con clientes a través de múltiples canales para brindar servicio, soporte o realizar ventas",
+        "Administrar los recursos humanos de la empresa",
+        "Controlar el inventario y las compras de la organización"
+      ],
+      a: 1,
+      fb: "El Call Center gestiona comunicaciones entrantes y salientes con clientes. Puede manejar múltiples canales: voz, chat, e-mail. Su objetivo es brindar servicio, soporte o realizar ventas."
+    },
+    {
+      q: "¿Qué es el Web Center?",
+      opts: [
+        "Un servidor donde se alojan páginas web",
+        "El departamento de TI de una empresa",
+        "Una plataforma que centraliza y gestiona interacciones con clientes a través de canales digitales (chat, e-mail, redes sociales, autoservicio)",
+        "Un software para crear sitios de e-commerce"
+      ],
+      a: 2,
+      fb: "El Web Center es una plataforma tecnológica que centraliza todas las interacciones digitales con clientes: chat en vivo, e-mail, redes sociales, formularios web y autoservicio."
+    },
+    {
+      q: "¿Qué significa CSM?",
+      opts: [
+        "Content Storage Management",
+        "Customer Service Management (Gestión del Servicio al Cliente)",
+        "Corporate Sales Module",
+        "Cloud System Monitor"
+      ],
+      a: 1,
+      fb: "CSM = Customer Service Management (Gestión del Servicio al Cliente). Es el conjunto de estrategias, procesos y tecnologías para gestionar todas las interacciones de servicio post-venta con clientes."
+    },
+    {
+      q: "¿Cuál es una ventaja del Internet para los negocios?",
+      opts: [
+        "Dependencia tecnológica excesiva",
+        "Acceso a información maliciosa",
+        "Facilita el comercio electrónico y reduce costos operativos",
+        "Genera brechas digitales entre las organizaciones"
+      ],
+      a: 2,
+      fb: "Una ventaja clave de Internet para negocios es que facilita el comercio electrónico, reduce costos de operación y permite llegar a mercados globales."
+    },
+    {
+      q: "¿En qué consiste el flujo de valor de la información en las tecnologías de integración?",
+      opts: [
+        "Hardware → Software → Red → Usuario",
+        "Datos → Información → Conocimiento → Decisión",
+        "Entrada → Proceso → Salida → Almacenamiento",
+        "Cliente → Vendedor → Empresa → Mercado"
+      ],
+      a: 1,
+      fb: "El flujo es: DATOS (hechos sin procesar) → INFORMACIÓN (datos con contexto) → CONOCIMIENTO (información interpretada) → DECISIÓN (acción basada en el conocimiento)."
+    }
+  ],
+
+  2: [ // INTERMEDIO
+    {
+      q: "¿Cuál es la diferencia principal entre un ERP y un CRM?",
+      opts: [
+        "El ERP es más caro que el CRM",
+        "El ERP gestiona recursos internos de la empresa (finanzas, producción, RRHH), mientras que el CRM gestiona las relaciones externas con clientes",
+        "El CRM gestiona la producción y el ERP gestiona las ventas",
+        "No hay diferencia significativa; ambos hacen lo mismo"
+      ],
+      a: 1,
+      fb: "Clave: ERP = recursos INTERNOS (producción, finanzas, inventario, RRHH). CRM = relaciones EXTERNAS con clientes (ventas, soporte, marketing). Muchas empresas usan ambos integrados."
+    },
+    {
+      q: "¿Cuál es la diferencia entre un Call Center y un Web Center?",
+      opts: [
+        "El Call Center es más moderno que el Web Center",
+        "El Web Center solo funciona de noche",
+        "El Call Center se basa principalmente en comunicación por voz, mientras que el Web Center gestiona interacciones digitales (chat, e-mail, redes sociales, autoservicio)",
+        "El Call Center atiende clientes empresariales y el Web Center clientes individuales"
+      ],
+      a: 2,
+      fb: "Call Center = canal principal VOZ (teléfono), horario limitado, costo alto por contacto. Web Center = canales DIGITALES, disponible 24/7, menor costo gracias al autoservicio."
+    },
+    {
+      q: "¿Cuál es la diferencia entre CRM y CSM?",
+      opts: [
+        "No hay diferencia, son sinónimos",
+        "CRM actúa antes y durante la venta (enfoque comercial), CSM actúa principalmente post-venta (enfoque en servicio y satisfacción)",
+        "El CRM es para grandes empresas y el CSM para pequeñas",
+        "El CSM gestiona el inventario y el CRM las finanzas"
+      ],
+      a: 1,
+      fb: "CRM = relación comercial ANTES y DURANTE la venta. CSM = servicio y soporte DESPUÉS de la venta. Indicadores: CRM mide conversión e ingresos; CSM mide CSAT, NPS y tiempo de resolución."
+    },
+    {
+      q: "¿Cuáles son las 3 áreas del CRM?",
+      opts: [
+        "Producción, Logística y Finanzas",
+        "Hardware, Software y Redes",
+        "Ventas, Soporte y Servicio al Cliente, y Mercadotecnia",
+        "Compras, Almacén y Distribución"
+      ],
+      a: 2,
+      fb: "Las 3 áreas del CRM son: 1) VENTAS (automatización de fuerza de ventas), 2) SOPORTE Y SERVICIO AL CLIENTE, 3) MERCADOTECNIA (automatización de marketing). La mercadotecnia es la única que no involucra contacto directo con el cliente."
+    },
+    {
+      q: "¿Qué tipo de Call Center recibe llamadas de clientes que reportan problemas o tienen dudas?",
+      opts: [
+        "Outbound (saliente)",
+        "Blended (mixto)",
+        "Inbound (entrante)",
+        "Virtual"
+      ],
+      a: 2,
+      fb: "INBOUND = recibe llamadas de clientes (soporte técnico, quejas, información). OUTBOUND = realiza llamadas (telemarketing, cobranza, encuestas). BLENDED = combina ambos."
+    },
+    {
+      q: "¿Qué módulos contiene un ERP?",
+      opts: [
+        "Solo ventas y marketing digital",
+        "Finanzas, compras, inventario, producción, recursos humanos y ventas, entre otros",
+        "Únicamente recursos humanos y nómina",
+        "Solo facturación electrónica"
+      ],
+      a: 1,
+      fb: "Un ERP integra múltiples módulos: Finanzas/Contabilidad, Ventas/Distribución, Compras, Inventario/Almacén, Producción, Recursos Humanos. Todo en una sola base de datos centralizada."
+    },
+    {
+      q: "¿En qué sectores se usan principalmente las Terminales Móviles?",
+      opts: [
+        "Solo en oficinas corporativas para trabajo remoto",
+        "Exclusivamente en el sector salud",
+        "Logística, policía/seguridad, taxis, inventarios/almacén, ventas en campo y emergencias",
+        "Solo en tiendas de ropa y restaurantes"
+      ],
+      a: 2,
+      fb: "Las Terminales Móviles se usan en: logística (rastreo de paquetes), policía (bases de datos en campo), taxis (despacho GPS), almacén (inventarios), ventas en campo (pedidos) y emergencias (coordinación)."
+    },
+    {
+      q: "¿Cuál es un KPI (indicador clave) del CSM?",
+      opts: [
+        "ROI (Retorno sobre la inversión)",
+        "EBITDA (Utilidad antes de impuestos)",
+        "CSAT (Customer Satisfaction Score — puntuación de satisfacción del cliente)",
+        "CAC (Costo de adquisición de cliente)"
+      ],
+      a: 2,
+      fb: "KPIs del CSM: CSAT (satisfacción general), NPS (probabilidad de recomendación), Tiempo de primera respuesta, Tiempo de resolución, FCR (resolución en primer contacto). El CSAT es el más común."
+    },
+    {
+      q: "¿Qué tecnología utiliza el Call Center para enrutar automáticamente cada llamada al agente correcto?",
+      opts: [
+        "ERP",
+        "CRM",
+        "ACD (Distribución Automática de Llamadas)",
+        "CSM"
+      ],
+      a: 2,
+      fb: "ACD = Automatic Call Distribution (Distribución Automática de Llamadas). Enruta cada llamada al agente más apropiado según el motivo, idioma, habilidades del agente, etc. El IVR es el menú de opciones previo al agente."
+    },
+    {
+      q: "¿Qué componente del Web Center permite al cliente resolver su problema sin ayuda de un agente?",
+      opts: [
+        "CRM integrado",
+        "ACD (enrutamiento automático)",
+        "Portal de autoservicio y base de conocimiento",
+        "Marcador predictivo"
+      ],
+      a: 2,
+      fb: "El PORTAL DE AUTOSERVICIO y la BASE DE CONOCIMIENTO (FAQs, guías) permiten al cliente resolver problemas sin agente. Esto reduce costos y está disponible 24/7."
+    }
+  ],
+
+  3: [ // AVANZADO
+    {
+      q: "Una empresa de distribución quiere que sus vendedores en campo puedan registrar pedidos, consultar inventario y actualizar el historial de clientes desde cualquier lugar. ¿Qué tecnología es INDISPENSABLE?",
+      opts: [
+        "Solo Internet y un navegador web",
+        "Call Center outbound",
+        "Terminales Móviles integradas al ERP y al CRM",
+        "Un Web Center con chatbot"
+      ],
+      a: 2,
+      fb: "Para trabajo en campo se necesitan TERMINALES MÓVILES que se integren al ERP (inventario, pedidos) y al CRM (historial de clientes). Internet provee la conectividad, pero las terminales móviles son el dispositivo de acceso."
+    },
+    {
+      q: "Una tienda en línea tiene 80% de carritos abandonados. Los clientes no completan la compra. ¿Qué tecnología les ayudaría a RECUPERAR a esos clientes de forma automatizada?",
+      opts: [
+        "Instalar un ERP nuevo",
+        "CRM con automatización de marketing: e-mails y notificaciones personalizadas de abandono de carrito",
+        "Comprar más terminales móviles para el almacén",
+        "Cambiar el proveedor de Internet"
+      ],
+      a: 1,
+      fb: "El módulo de MERCADOTECNIA del CRM puede automatizar campañas de recuperación: e-mails de 'dejaste algo en tu carrito', descuentos personalizados y seguimiento de prospectos según su comportamiento web."
+    },
+    {
+      q: "Una empresa quiere que todos sus departamentos (finanzas, almacén, ventas, RRHH) compartan información en tiempo real, eliminando hojas de cálculo independientes y datos duplicados. ¿Qué sistema necesita?",
+      opts: [
+        "CRM",
+        "Call Center",
+        "ERP",
+        "Web Center"
+      ],
+      a: 2,
+      fb: "El ERP centraliza en UNA sola base de datos toda la información de los departamentos internos. Elimina silos de información y duplicación de datos, dando visibilidad en tiempo real a toda la organización."
+    },
+    {
+      q: "Un cliente compró un producto pero tuvo un problema con la entrega. Llama, escribe por chat y también por redes sociales — espera respuesta coherente en todos los canales. ¿Qué sistema debe tener la empresa para dar esta atención?",
+      opts: [
+        "Un ERP actualizado",
+        "Una terminal móvil con GPS",
+        "Un Web Center omnicanal integrado con CRM, que unifica todos los canales de contacto",
+        "Solo un Call Center telefónico"
+      ],
+      a: 2,
+      fb: "El WEB CENTER OMNICANAL integrado con CRM permite que el agente vea toda la historia del cliente sin importar por qué canal contacte. Si llama, escribe por chat o redes sociales, el agente tiene el contexto completo."
+    },
+    {
+      q: "Una empresa nota que el 60% de sus tickets de soporte tienen el mismo problema: instrucciones poco claras en el manual. ¿Qué función del CSM permite identificar y actuar sobre esta situación?",
+      opts: [
+        "El marcador predictivo del Call Center",
+        "El módulo de facturación del ERP",
+        "El análisis de causas raíz y la gestión de tickets, que revela patrones de problemas recurrentes",
+        "La automatización de campañas del CRM"
+      ],
+      a: 2,
+      fb: "El CSM incluye ANÁLISIS DE CAUSAS RAÍZ para prevenir problemas futuros. Al analizar los tickets cerrados, la empresa puede identificar patrones y corregir el problema en la fuente (mejorar el manual)."
+    },
+    {
+      q: "¿Qué sucede cuando el flujo de información en una organización está ROTO (datos no llegan a los decisores)?",
+      opts: [
+        "La empresa crece más rápido porque cada área trabaja independientemente",
+        "Se toman decisiones basadas en datos desactualizados o incompletos, generando errores costosos",
+        "El ERP funciona mejor porque tiene menos carga de datos",
+        "El CRM se vuelve más eficiente al manejar menos información"
+      ],
+      a: 1,
+      fb: "Las tecnologías de integración existen precisamente para garantizar el flujo DATOS → INFORMACIÓN → CONOCIMIENTO → DECISIÓN. Si el flujo se rompe en cualquier punto, las decisiones serán incorrectas, lo que puede costar millones a la empresa."
+    },
+    {
+      q: "Un cliente visitó la página de una empresa 3 veces, agregó al carrito pero nunca compró. ¿Cómo puede el Call Center intervenir efectivamente?",
+      opts: [
+        "No debe intervenir; si no compró es porque no quiso",
+        "Bloquear al cliente para que no genere tráfico sin conversión",
+        "Hacer una llamada proactiva ofreciendo ayuda, aclarando dudas o un descuento personalizado basado en el historial del CRM",
+        "Enviar únicamente un correo automatizado sin seguimiento"
+      ],
+      a: 2,
+      fb: "El Call Center usa el historial del CRM (vio el producto X tres veces, precio Y) para hacer una llamada PROACTIVA y PERSONALIZADA. Esto convierte un prospecto caliente en cliente. El seguimiento personalizado es mucho más efectivo que el e-mail masivo."
+    },
+    {
+      q: "¿Qué ventaja tiene el Web Center sobre el Call Center tradicional en términos de disponibilidad y costo?",
+      opts: [
+        "El Web Center es más caro pero más eficiente",
+        "El Web Center solo funciona en horario de oficina igual que el Call Center",
+        "El Web Center está disponible 24/7 con autoservicio y chatbots, reduciendo el costo por contacto comparado con el agente telefónico",
+        "No hay diferencia de costo entre ambos"
+      ],
+      a: 2,
+      fb: "El Web Center con AUTOSERVICIO y CHATBOTS está disponible 24/7 y resuelve consultas frecuentes sin agente humano, reduciendo drásticamente el costo por contacto. El Call Center requiere agentes humanos con horario y costo fijo."
+    },
+    {
+      q: "Una empresa de e-commerce quiere medir qué tan satisfechos quedaron sus clientes después de una compra y si la recomendarían a otros. ¿Qué indicadores del CSM debe usar?",
+      opts: [
+        "ROI y EBITDA",
+        "Tasa de conversión y costo de adquisición",
+        "CSAT (satisfacción general) y NPS (probabilidad de recomendación)",
+        "Tiempo de carga de la página web"
+      ],
+      a: 2,
+      fb: "CSAT mide la satisfacción del cliente después de una interacción específica. NPS (Net Promoter Score) mide si recomendarían la empresa. Ambos son KPIs fundamentales del CSM para evaluar la experiencia post-venta."
+    },
+    {
+      q: "¿Cuál es la relación correcta entre las 7 tecnologías de integración de la Unidad 3?",
+      opts: [
+        "Son tecnologías independientes que no se relacionan entre sí",
+        "Solo ERP y CRM se pueden integrar; las demás son independientes",
+        "Internet es la infraestructura base; las Terminales Móviles dan acceso desde campo; ERP, CRM, Call Center, Web Center y CSM son sistemas que usan esa infraestructura para gestionar operaciones y clientes",
+        "El ERP contiene todos los demás sistemas dentro de él"
+      ],
+      a: 2,
+      fb: "Internet es la INFRAESTRUCTURA BASE que conecta todo. Las Terminales Móviles extienden el acceso al campo. ERP gestiona operaciones internas. CRM, Call Center, Web Center y CSM gestionan distintos aspectos de la relación con clientes, integrándose entre sí."
+    }
+  ]
+};
+
+// ================================================================
+//  GAME STATE
+// ================================================================
+let state = {
+  currentLevel: 1,
+  currentQ: 0,
+  shuffledQuestions: [],
+  scores: { 1: 0, 2: 0, 3: 0 },
+  answered: false,
+  totalQuestions: 30
+};
+
+// Fisher-Yates shuffle
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function prepareLevel(level) {
+  const qs = QUESTIONS[level].map((q, idx) => {
+    // Create shuffled options with tracked correct answer
+    const optionsWithIndex = q.opts.map((text, i) => ({ text, isCorrect: i === q.a }));
+    const shuffledOpts = shuffle(optionsWithIndex);
+    return {
+      ...q,
+      shuffledOpts,
+      correctIdx: shuffledOpts.findIndex(o => o.isCorrect)
+    };
+  });
+  return shuffle(qs);
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+}
+
+function startGame() {
+  state.currentLevel = 1;
+  state.scores = { 1: 0, 2: 0, 3: 0 };
+  state.shuffledQuestions = prepareLevel(1);
+  state.currentQ = 0;
+  showScreen('quiz');
+  renderQuestion();
+}
+
+function getLevelClass(level) {
+  return ['l1', 'l2', 'l3'][level - 1];
+}
+
+function getLevelName(level) {
+  return ['01 // BÁSICO', '02 // INTERMEDIO', '03 // AVANZADO'][level - 1];
+}
+
+function renderQuestion() {
+  const q = state.shuffledQuestions[state.currentQ];
+  const level = state.currentLevel;
+  const lc = getLevelClass(level);
+
+  // Header
+  document.getElementById('level-badge').className = 'level-indicator ' + lc;
+  document.getElementById('level-badge').textContent = 'NIVEL ' + getLevelName(level);
+
+  // Progress
+  const pct = (state.currentQ / 10) * 100;
+  const fill = document.getElementById('progress-fill');
+  fill.className = 'progress-fill ' + lc;
+  fill.style.width = pct + '%';
+
+  // Question
+  document.getElementById('q-num').textContent =
+    `PREGUNTA ${String(state.currentQ + 1).padStart(2,'0')} / 10  ·  NIVEL ${level}`;
+  document.getElementById('q-text').textContent = q.q;
+
+  // Options
+  const grid = document.getElementById('options-grid');
+  grid.innerHTML = '';
+  const letters = ['A', 'B', 'C', 'D'];
+  q.shuffledOpts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="option-letter">${letters[i]}</span>${opt.text}`;
+    btn.onclick = () => selectAnswer(i, q.correctIdx, q.fb);
+    grid.appendChild(btn);
+  });
+
+  // Reset feedback
+  const fb = document.getElementById('feedback-box');
+  fb.style.display = 'none';
+  fb.className = 'feedback-box';
+  document.getElementById('btn-next').style.display = 'none';
+  state.answered = false;
+
+  // Update live score
+  updateLiveScore();
+}
+
+function updateLiveScore() {
+  const total = state.scores[1] + state.scores[2] + state.scores[3];
+  const questionsAnswered = (state.currentLevel - 1) * 10 + state.currentQ;
+  const pts = questionsAnswered > 0 ? Math.round((total / questionsAnswered) * 100) : 0;
+  document.getElementById('live-score').textContent = pts;
+}
+
+function selectAnswer(selected, correct, feedbackText) {
+  if (state.answered) return;
+  state.answered = true;
+
+  const btns = document.querySelectorAll('.option-btn');
+  const isCorrect = selected === correct;
+
+  btns.forEach((btn, i) => {
+    btn.disabled = true;
+    if (i === correct) {
+      btn.classList.add('correct');
+    } else if (i === selected && !isCorrect) {
+      btn.classList.add('wrong');
+    } else {
+      btn.classList.add('dimmed');
+    }
+  });
+
+  if (isCorrect) {
+    state.scores[state.currentLevel]++;
+  }
+
+  // Feedback
+  const fb = document.getElementById('feedback-box');
+  fb.className = 'feedback-box ' + (isCorrect ? 'correct' : 'wrong');
+  fb.style.display = 'block';
+  document.getElementById('feedback-label').textContent = isCorrect ? '✓ CORRECTO' : '✗ INCORRECTO';
+  document.getElementById('feedback-text').textContent = feedbackText;
+
+  // Next button
+  document.getElementById('btn-next').style.display = 'block';
+
+  // Update progress fill to include current question
+  const pct = ((state.currentQ + 1) / 10) * 100;
+  document.getElementById('progress-fill').style.width = pct + '%';
+}
+
+function nextQuestion() {
+  state.currentQ++;
+  if (state.currentQ >= 10) {
+    // Level complete
+    showLevelTransition();
+  } else {
+    renderQuestion();
+  }
+}
+
+function showLevelTransition() {
+  const level = state.currentLevel;
+  const score = state.scores[level];
+  const lc = getLevelClass(level);
+
+  const icons = ['⬡', '◈', '★'];
+  const colors = ['var(--green)', 'var(--yellow)', 'var(--red)'];
+
+  const icon = document.getElementById('trans-icon');
+  icon.textContent = icons[level - 1];
+  icon.style.color = colors[level - 1];
+
+  document.getElementById('trans-title').textContent =
+    level < 3 ? `NIVEL ${level} COMPLETADO` : 'EXAMEN FINALIZADO';
+  document.getElementById('trans-title').style.color = colors[level - 1];
+
+  document.getElementById('trans-sub').textContent =
+    level < 3 ? `SIGUIENTE: NIVEL ${level + 1} — ${['', '', 'INTERMEDIO', 'AVANZADO'][level + 1] || ''}` : 'CALCULANDO RESULTADO FINAL...';
+
+  const scoreBox = document.getElementById('trans-score');
+  scoreBox.style.background = `rgba(${level===1?'0,255,136':level===2?'255,215,0':'255,71,87'},0.08)`;
+  scoreBox.style.border = `1px solid rgba(${level===1?'0,255,136':level===2?'255,215,0':'255,71,87'},0.3)`;
+  scoreBox.style.color = colors[level - 1];
+  scoreBox.style.fontFamily = 'var(--font-mono)';
+  scoreBox.textContent = `${score} / 10 CORRECTAS  ·  ${score * 10}% EN ESTE NIVEL`;
+
+  const btnNext = document.getElementById('btn-next-level');
+  if (level < 3) {
+    btnNext.textContent = `▶ NIVEL ${level + 1}`;
+    btnNext.style.display = 'inline-block';
+  } else {
+    btnNext.textContent = '▶ VER RESULTADOS';
+    btnNext.style.display = 'inline-block';
+  }
+
+  showScreen('transition');
+}
+
+function startNextLevel() {
+  if (state.currentLevel < 3) {
+    state.currentLevel++;
+    state.shuffledQuestions = prepareLevel(state.currentLevel);
+    state.currentQ = 0;
+    showScreen('quiz');
+    renderQuestion();
+  } else {
+    showResults();
+  }
+}
+
+function showResults() {
+  const s1 = state.scores[1];
+  const s2 = state.scores[2];
+  const s3 = state.scores[3];
+  const total = s1 + s2 + s3;
+
+  // Score: nivel 1 vale 30 pts, nivel 2 vale 30 pts, nivel 3 vale 40 pts
+  const finalScore = Math.round((s1 / 10) * 30 + (s2 / 10) * 30 + (s3 / 10) * 40);
+
+  // Grade
+  let grade, gradeClass, msg, ascii;
+
+  if (finalScore >= 95) {
+    grade = 'S — EXCEPCIONAL';
+    gradeClass = 'grade-s';
+    msg = '"Dominas las tecnologías de integración como un arquitecto de sistemas. Ese examen es tuyo."';
+    ascii = `  ███████ ██    ██ ██████  ███████ ██████  \n  ██      ██    ██ ██   ██ ██      ██   ██ \n  ███████ ██    ██ ██████  █████   ██████  \n       ██ ██    ██ ██      ██      ██   ██ \n  ███████  ██████  ██      ███████ ██   ██ `;
+  } else if (finalScore >= 85) {
+    grade = 'A — EXCELENTE';
+    gradeClass = 'grade-a';
+    msg = '"Sólido conocimiento de ERP, CRM, Call Center y compañía. Repasa los casos avanzados y estás listo."';
+    ascii = `   █████  \n  ██   ██ \n  ███████ \n  ██   ██ \n  ██   ██ `;
+  } else if (finalScore >= 70) {
+    grade = 'B — BIEN';
+    gradeClass = 'grade-b';
+    msg = '"Buena base. Refuerza las diferencias entre CRM/CSM y ERP/CRM antes del examen. ¡Tú puedes!"';
+    ascii = `  ██████  \n  ██   ██ \n  ██████  \n  ██   ██ \n  ██████  `;
+  } else if (finalScore >= 60) {
+    grade = 'C — SUFICIENTE';
+    gradeClass = 'grade-c';
+    msg = '"Conoces lo básico pero los casos de aplicación te complican. Otro intento y subirás bastante."';
+    ascii = `   ██████  \n  ██       \n  ██       \n  ██       \n   ██████  `;
+  } else {
+    grade = 'F — A ESTUDIAR';
+    gradeClass = 'grade-f';
+    msg = '"La guía de estudio te espera. Lee las definiciones, los KPIs y las diferencias clave. ¡Siguiente intento será mejor!"';
+    ascii = `  ███████ \n  ██      \n  █████   \n  ██      \n  ██      `;
+  }
+
+  document.getElementById('ascii-art').textContent = ascii;
+  const scoreEl = document.getElementById('final-score-num');
+  scoreEl.className = 'final-score-num ' + gradeClass;
+
+  // Animate score
+  let current = 0;
+  const target = finalScore;
+  const step = Math.ceil(target / 40);
+  const timer = setInterval(() => {
+    current = Math.min(current + step, target);
+    scoreEl.textContent = current;
+    if (current >= target) clearInterval(timer);
+  }, 30);
+
+  document.getElementById('final-grade-letter').textContent = grade;
+  document.getElementById('final-grade-letter').style.color =
+    gradeClass === 'grade-s' ? 'var(--green)' :
+    gradeClass === 'grade-a' ? 'var(--cyan)' :
+    gradeClass === 'grade-b' ? 'var(--yellow)' :
+    gradeClass === 'grade-c' ? '#ff8c00' : 'var(--red)';
+
+  document.getElementById('final-message').textContent = msg;
+
+  // Breakdown
+  document.getElementById('br-l1-score').textContent = `${s1}/10`;
+  document.getElementById('br-l1-pct').textContent = `${s1*10}%`;
+  document.getElementById('br-l2-score').textContent = `${s2}/10`;
+  document.getElementById('br-l2-pct').textContent = `${s2*10}%`;
+  document.getElementById('br-l3-score').textContent = `${s3}/10`;
+  document.getElementById('br-l3-pct').textContent = `${s3*10}%`;
+
+  setTimeout(() => {
+    document.getElementById('br-l1-bar').style.width = (s1 * 10) + '%';
+    document.getElementById('br-l2-bar').style.width = (s2 * 10) + '%';
+    document.getElementById('br-l3-bar').style.width = (s3 * 10) + '%';
+  }, 300);
+
+  showScreen('results');
+}
+
+function restartGame() {
+  startGame();
+}
+
+function showTitle() {
+  showScreen('title');
+}
+</script>
+</body>
+</html>
